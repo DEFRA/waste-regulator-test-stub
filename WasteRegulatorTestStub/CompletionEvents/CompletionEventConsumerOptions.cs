@@ -6,8 +6,8 @@ public sealed record CompletionEventConsumerOptions
 {
     public const string SectionName = "CompletionEventConsumer";
 
-    [Required]
-    public required string QueueUrl { get; init; }
+    /// <summary>Set by cdp-app-config in each environment that consumes events.</summary>
+    public string? QueueUrl { get; init; }
 
     public bool ProcessingEnabled { get; init; }
 

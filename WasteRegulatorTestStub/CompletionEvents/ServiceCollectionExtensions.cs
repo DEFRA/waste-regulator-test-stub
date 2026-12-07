@@ -10,6 +10,10 @@ public static class ServiceCollectionExtensions
             .AddOptions<CompletionEventConsumerOptions>()
             .Bind(configuration.GetSection(CompletionEventConsumerOptions.SectionName))
             .ValidateDataAnnotations()
+            .Validate(
+                options => !options.ProcessingEnabled || !string.IsNullOrEmpty(options.QueueUrl),
+                $"{CompletionEventConsumerOptions.SectionName}:QueueUrl is required when processing is enabled"
+            )
             .ValidateOnStart();
 
         services.AddDefaultAWSOptions(configuration.GetAWSOptions());
