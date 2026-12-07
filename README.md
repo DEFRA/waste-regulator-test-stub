@@ -38,11 +38,12 @@ A Docker Compose template is in [compose.yml](compose.yml).
 
 A local environment with:
 
-- Localstack for AWS services (S3, SQS)
+- [Floci](https://floci.io) for AWS services, with the completion topic and the stub's queue
+- [floci-ui](https://github.com/therealsocialproject/floci-ui) at http://localhost:3001 to see the topic and queues. Add `http://floci:4566` as an endpoint the first time, since its built-in endpoints don't exist here.
 - Redis
 - MongoDB
+- [compass-web](https://hub.docker.com/r/haohanyang/compass-web) at http://localhost:8081 to see the stored events
 - This service.
-- A commented out frontend example.
 
 ```bash
 docker compose up --build -d
