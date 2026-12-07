@@ -14,7 +14,7 @@ Calling either endpoint without `caseId` or `sourceSystemId` returns 400.
 
 MongoDB deletes each event a day after it was received, so tests don't have to call DELETE.
 
-To publish an event locally once compose is up:
+To publish an event locally once compose is up, using the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (or the Nix dev shell below, which provides it):
 
 ```bash
 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=eu-west-2 \
@@ -23,6 +23,14 @@ aws --endpoint-url=http://localhost:4566 sns publish \
   --message '{"eventId":"event-1","caseId":"case-1","sourceSystemId":"declaration-1","payload":{"status":"Accepted"}}'
 curl 'http://localhost:8085/completion-events?caseId=case-1'
 ```
+
+### Nix dev shell (optional)
+
+[`flake.nix`](./flake.nix) provides a dev shell with the AWS CLI used above.
+
+Run `nix develop`, or use [direnv](https://direnv.net/) (`direnv allow` once) to load it whenever you enter the repo. Put any local-only variables in `.envrc.local`, which git ignores.
+
+The .NET SDK isn't in the shell: [`global.json`](./global.json) pins the exact version, which [mise](https://mise.jdx.dev/) or the dotnet installer can provide.
 
 ### Docker Compose
 
