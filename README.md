@@ -1,6 +1,28 @@
 # waste-regulator-test-stub
 
-Core delivery C# ASP.NET backend template.
+Dev-only stub that records the case completion events Case Management publishes, so integration tests can check them.
+
+It reads its own SQS queue subscribed to the `waste_regulator_case_management_completion_events` topic. Each message body is stored in MongoDB exactly as received, keyed on `eventId`, so a redelivered message leaves one record. A message that can't be read stays on the queue and moves to the dead-letter queue after three receives.
+
+| Endpoint | Behaviour |
+|---|---|
+| `GET /completion-events?caseId={id}` | Message bodies for the case, oldest first; `[]` when there are none |
+| `GET /completion-events?sourceSystemId={id}` | The same, by source system id; both parameters together match both |
+| `DELETE /completion-events?caseId={id}` | Deletes the matching events; also accepts `sourceSystemId` |
+
+Calling either endpoint without `caseId` or `sourceSystemId` returns 400.
+
+MongoDB deletes each event a day after it was received, so tests don't have to call DELETE.
+
+To publish an event locally once compose is up:
+
+```bash
+AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=eu-west-2 \
+aws --endpoint-url=http://localhost:4566 sns publish \
+  --topic-arn arn:aws:sns:eu-west-2:000000000000:waste_regulator_case_management_completion_events \
+  --message '{"eventId":"event-1","caseId":"case-1","sourceSystemId":"declaration-1","payload":{"status":"Accepted"}}'
+curl 'http://localhost:8085/completion-events?caseId=case-1'
+```
 
 * [Install MongoDB](#install-mongodb)
 * [Inspect MongoDB](#inspect-mongodb)
