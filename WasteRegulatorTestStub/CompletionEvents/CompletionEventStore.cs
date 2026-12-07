@@ -47,6 +47,10 @@ public sealed class CompletionEventStore(IMongoDbClientFactory connectionFactory
         [
             new(builder.Ascending(completionEvent => completionEvent.CaseId)),
             new(builder.Ascending(completionEvent => completionEvent.SourceSystemId)),
+            new(
+                builder.Ascending(completionEvent => completionEvent.ReceivedAt),
+                new CreateIndexOptions { ExpireAfter = TimeSpan.FromDays(1) }
+            ),
         ];
 
     private static FilterDefinition<CompletionEvent> Filter(CompletionEventQuery query)
