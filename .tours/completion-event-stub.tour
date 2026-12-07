@@ -1,0 +1,79 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Case completion event stub",
+  "description": "How a Case Management completion event gets from SNS into Mongo and back out to an integration test.",
+  "steps": [
+    {
+      "title": "Topic → stub queue (local)",
+      "file": "compose/floci/start.d/10-setup-resources.sh",
+      "line": 24,
+      "description": "Locally, Floci gets a copy of CM's completion topic with the stub's queue subscribed using **raw delivery**, so the queue receives the bare JSON body rather than the SNS envelope. In dev the subscription comes from cdp-tenant-config instead."
+    },
+    {
+      "title": "Dead-letter queue",
+      "file": "compose/floci/start.d/10-setup-resources.sh",
+      "line": 15,
+      "description": "After 3 failed receives a message moves to the dead-letter queue. That's the only error handling an unreadable message gets: the consumer just leaves it on the queue."
+    },
+    {
+      "title": "Off by default",
+      "file": "WasteRegulatorTestStub/CompletionEvents/CompletionEventConsumer.cs",
+      "line": 22,
+      "description": "Consumption only runs when `CompletionEventConsumer__ProcessingEnabled` is true ([appsettings.json](../WasteRegulatorTestStub/appsettings.json) defaults it to false). Compose turns it on locally, and in dev it will come from cdp-app-config. The unit tests boot the host without AWS because of this."
+    },
+    {
+      "title": "One bad message doesn't block the batch",
+      "file": "WasteRegulatorTestStub/CompletionEvents/CompletionEventConsumer.cs",
+      "line": 56,
+      "description": "Each message is handled in its own try/catch. Store first, then delete, so a crash in between causes a redelivery (absorbed by the `eventId` key), not a lost event."
+    },
+    {
+      "title": "Only three fields are read",
+      "file": "WasteRegulatorTestStub/CompletionEvents/CompletionEventConsumer.cs",
+      "line": 77,
+      "description": "Only `eventId`, `caseId` and `sourceSystemId` are extracted, for keying and querying. The body itself is kept as the original string, so the stub never re-serialises CM's message and can't hide a renamed or missing property."
+    },
+    {
+      "title": "eventId is the Mongo _id",
+      "file": "WasteRegulatorTestStub/CompletionEvents/CompletionEvent.cs",
+      "line": 7,
+      "description": "Making `eventId` the `_id` gives dedupe without a separate unique index. A redelivered message hits a duplicate key in [`Add`](../WasteRegulatorTestStub/CompletionEvents/CompletionEventStore.cs), which logs it and treats it as stored."
+    },
+    {
+      "title": "Duplicate = success",
+      "file": "WasteRegulatorTestStub/CompletionEvents/CompletionEventStore.cs",
+      "line": 26,
+      "description": "The duplicate-key catch is what makes \"delivering the same message twice leaves one record\" true. The consumer still deletes the redelivered message afterwards."
+    },
+    {
+      "title": "Events expire after a day",
+      "file": "WasteRegulatorTestStub/CompletionEvents/CompletionEventStore.cs",
+      "line": 52,
+      "description": "A TTL index on `receivedAt` has MongoDB delete each event a day after it arrives, so tests don't need to clean up. A day leaves time to look at a failed run's events."
+    },
+    {
+      "title": "GET returns the bodies as sent",
+      "file": "WasteRegulatorTestStub/CompletionEvents/CompletionEventEndpoints.cs",
+      "line": 33,
+      "description": "Each stored body is returned as a `JsonElement`, so the response is an array of CM's own messages with `stateId`, `eventType` and `payload` at the top level. If nothing matches, the response is `[]`, which lets a test poll until the event arrives."
+    },
+    {
+      "title": "A filter is required",
+      "file": "WasteRegulatorTestStub/CompletionEvents/CompletionEventEndpoints.cs",
+      "line": 45,
+      "description": "GET and DELETE both return 400 without `caseId` or `sourceSystemId`. This mainly protects DELETE: with no filter, `Filter()` would match every document."
+    },
+    {
+      "title": "Why SecurityToken is referenced directly",
+      "file": "WasteRegulatorTestStub/WasteRegulatorTestStub.csproj",
+      "line": 18,
+      "description": "`MongoDB.Driver.Authentication.AWS` pulls in `AWSSDK.SecurityToken` 3.7, which conflicts with `AWSSDK.Core` 4 from the SQS packages. Referencing 4.1.1.1 directly resolves it, the same way waste-obligations does."
+    },
+    {
+      "title": "What the consumer tests pin down",
+      "file": "WasteRegulatorTestStub.Test/CompletionEvents/CompletionEventConsumerTest.cs",
+      "line": 69,
+      "description": "These are unit tests with a substituted `IAmazonSQS` and store. They cover store-then-delete, leaving bad messages on the queue, and carrying on past them. Dedupe and the Mongo queries need a real Mongo, so they're only exercised through compose."
+    }
+  ]
+}
