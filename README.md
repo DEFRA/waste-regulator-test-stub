@@ -88,10 +88,7 @@ You can use the CDP Terminal to access the environments' MongoDB.
 
 ### Testing
 
-Run the tests with:
-
-Tests run by running a full `WebApplication` backed by [Ephemeral MongoDB](https://github.com/asimmon/ephemeral-mongo).
-Tests do not use mocking of any sort and read and write from the in-memory database.
+The tests publish events to the completion topic and read them back from the HTTP API, as the integration tests using the stub will. Each one runs the whole app against a real mongod from [EphemeralMongo](https://github.com/asimmon/ephemeral-mongo) and an in-memory SNS and SQS from [InMemoryAws](https://github.com/justeattakeaway/InMemoryAws), set up like CDP's topic, queue, dead-letter queue and raw subscription. Nothing is mocked and Docker isn't needed.
 
 ```bash
 dotnet test
