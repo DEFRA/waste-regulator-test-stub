@@ -7,13 +7,19 @@
       "title": "Topic → stub queue (local)",
       "file": "compose/floci/start.d/10-setup-resources.sh",
       "line": 24,
-      "description": "Locally, Floci gets a copy of CM's completion topic with the stub's queue subscribed using **raw delivery**, so the queue receives the bare JSON body rather than the SNS envelope. In dev the subscription comes from cdp-tenant-config instead."
+      "description": "Locally, Floci gets a copy of CM's completion topic with the stub's queue subscribed using **raw delivery**, so the queue receives the bare JSON body rather than the SNS envelope. In dev, CDP creates the queue and subscription from a Portal resource request, and always uses raw delivery."
     },
     {
       "title": "Dead-letter queue",
       "file": "compose/floci/start.d/10-setup-resources.sh",
       "line": 15,
       "description": "After 3 failed receives a message moves to the dead-letter queue. That's the only error handling an unreadable message gets: the consumer just leaves it on the queue."
+    },
+    {
+      "title": "Pointed at Floci locally",
+      "file": "compose.yml",
+      "line": 52,
+      "description": "Compose points the stub's AWS client at Floci and turns the consumer on with the local queue URL. In dev, the queue URL and the switch come from cdp-app-config, and the AWS client uses CDP's real endpoints."
     },
     {
       "title": "Off by default",
