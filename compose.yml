@@ -49,6 +49,11 @@ services:
     environment:
       ASPNETCORE_URLS: http://+:8085
       Mongo__DatabaseUri: mongodb://mongodb:27017/
+      AWS_ENDPOINT_URL: http://floci:4566
+      AWS__ServiceURL: http://floci:4566
+      AWS__AuthenticationRegion: eu-west-2
+      CompletionEventConsumer__ProcessingEnabled: true
+      CompletionEventConsumer__QueueUrl: http://floci:4566/000000000000/waste_regulator_test_stub_completion_events_queue
     networks:
       - cdp-tenant
 
