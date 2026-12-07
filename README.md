@@ -24,13 +24,6 @@ aws --endpoint-url=http://localhost:4566 sns publish \
 curl 'http://localhost:8085/completion-events?caseId=case-1'
 ```
 
-* [Install MongoDB](#install-mongodb)
-* [Inspect MongoDB](#inspect-mongodb)
-* [Testing](#testing)
-* [Running](#running)
-* [Dependabot](#dependabot)
-
-
 ### Docker Compose
 
 A Docker Compose template is in [compose.yml](compose.yml).
