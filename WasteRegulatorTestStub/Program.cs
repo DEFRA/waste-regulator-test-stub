@@ -1,5 +1,4 @@
-using WasteRegulatorTestStub.Example.Endpoints;
-using WasteRegulatorTestStub.Example.Services;
+using WasteRegulatorTestStub.CompletionEvents;
 using WasteRegulatorTestStub.Config;
 using WasteRegulatorTestStub.Utils;
 using WasteRegulatorTestStub.Utils.Http;
@@ -57,7 +56,7 @@ static void ConfigureServices(WebApplicationBuilder builder)
     services.AddHealthChecks();
 
     // App services
-    services.AddSingleton<IExamplePersistence, ExamplePersistence>();
+    services.AddCompletionEvents(configuration);
 }
 
 [ExcludeFromCodeCoverage]
@@ -111,7 +110,5 @@ static void ConfigureMiddleware(WebApplication app)
 static void ConfigureEndpoints(WebApplication app)
 {
     app.MapHealthChecks("/health", new HealthCheckOptions());
-
-    // Remove before deploying
-    app.MapExampleEndpoints();
+    app.MapCompletionEventEndpoints();
 }
