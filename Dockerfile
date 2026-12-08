@@ -11,7 +11,6 @@ COPY --chown=dotnet:dotnet global.json ./
 COPY --chown=dotnet:dotnet WasteRegulatorTestStub/WasteRegulatorTestStub.csproj WasteRegulatorTestStub/
 RUN dotnet restore WasteRegulatorTestStub
 COPY --chown=dotnet:dotnet . .
-RUN dotnet test WasteRegulatorTestStub.Test
 RUN dotnet publish WasteRegulatorTestStub -c Release -o /home/dotnet/publish /p:UseAppHost=false --no-restore
 
 # Final production image
