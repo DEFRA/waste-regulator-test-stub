@@ -30,8 +30,7 @@ jobs:
       - name: Test
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: |
-            10.x
+          global-json-file: global.json
       - run: dotnet test
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4

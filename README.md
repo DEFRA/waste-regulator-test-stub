@@ -1,13 +1,36 @@
 # waste-regulator-test-stub
 
-Core delivery C# ASP.NET backend template.
+Dev-only stub that records the case completion events Case Management publishes, so integration tests can check them.
 
-* [Install MongoDB](#install-mongodb)
-* [Inspect MongoDB](#inspect-mongodb)
-* [Testing](#testing)
-* [Running](#running)
-* [Dependabot](#dependabot)
+It reads its own SQS queue subscribed to the `waste_regulator_case_management_completion_events` topic. Each message body is stored in MongoDB exactly as received, keyed on `eventId`, so a redelivered message leaves one record. A message that can't be read stays on the queue and moves to the dead-letter queue after three receives.
 
+| Endpoint | Behaviour |
+|---|---|
+| `GET /completion-events?caseId={id}` | Message bodies for the case, oldest first; `[]` when there are none |
+| `GET /completion-events?sourceSystemId={id}` | The same, by source system id; both parameters together match both |
+| `DELETE /completion-events?caseId={id}` | Deletes the matching events; also accepts `sourceSystemId` |
+
+Calling either endpoint without `caseId` or `sourceSystemId` returns 400.
+
+MongoDB deletes each event a day after it was received, so tests don't have to call DELETE.
+
+To publish an event locally once compose is up, using the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (or the Nix dev shell below, which provides it):
+
+```bash
+AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=eu-west-2 \
+aws --endpoint-url=http://localhost:4566 sns publish \
+  --topic-arn arn:aws:sns:eu-west-2:000000000000:waste_regulator_case_management_completion_events \
+  --message '{"eventId":"event-1","caseId":"case-1","sourceSystemId":"declaration-1","payload":{"status":"Accepted"}}'
+curl 'http://localhost:8085/completion-events?caseId=case-1'
+```
+
+### Nix dev shell (optional)
+
+[`flake.nix`](./flake.nix) provides a dev shell with the AWS CLI used above.
+
+Run `nix develop`, or use [direnv](https://direnv.net/) (`direnv allow` once) to load it whenever you enter the repo. Put any local-only variables in `.envrc.local`, which git ignores.
+
+The .NET SDK isn't in the shell: [`global.json`](./global.json) pins the exact version, which [mise](https://mise.jdx.dev/) or the dotnet installer can provide.
 
 ### Docker Compose
 
@@ -15,11 +38,12 @@ A Docker Compose template is in [compose.yml](compose.yml).
 
 A local environment with:
 
-- Localstack for AWS services (S3, SQS)
+- [Floci](https://floci.io) for AWS services, with the completion topic and the stub's queue
+- [floci-ui](https://github.com/therealsocialproject/floci-ui) at http://localhost:3001 to see the topic and queues. Add `http://floci:4566` as an endpoint the first time, since its built-in endpoints don't exist here.
 - Redis
 - MongoDB
+- [compass-web](https://hub.docker.com/r/haohanyang/compass-web) at http://localhost:8081 to see the stored events
 - This service.
-- A commented out frontend example.
 
 ```bash
 docker compose up --build -d
@@ -64,10 +88,7 @@ You can use the CDP Terminal to access the environments' MongoDB.
 
 ### Testing
 
-Run the tests with:
-
-Tests run by running a full `WebApplication` backed by [Ephemeral MongoDB](https://github.com/asimmon/ephemeral-mongo).
-Tests do not use mocking of any sort and read and write from the in-memory database.
+The tests publish events to the completion topic and read them back from the HTTP API, as the integration tests using the stub will. Each one runs the whole app against a real mongod from [EphemeralMongo](https://github.com/asimmon/ephemeral-mongo) and an in-memory SNS and SQS from [InMemoryAws](https://github.com/justeattakeaway/InMemoryAws), set up like CDP's topic, queue, dead-letter queue and raw subscription. Nothing is mocked and Docker isn't needed.
 
 ```bash
 dotnet test
