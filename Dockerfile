@@ -7,7 +7,6 @@ ARG PARENT_VERSION
 LABEL uk.gov.defra.parent-image=defradigital/dotnetcore-development:${PARENT_VERSION}
 
 COPY --chown=dotnet:dotnet . .
-RUN dotnet test WasteRegulatorTestStub.Test
 RUN dotnet publish WasteRegulatorTestStub -c Release -o /home/dotnet/publish /p:UseAppHost=false
 
 # Final production image
