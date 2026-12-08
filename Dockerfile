@@ -6,9 +6,13 @@ FROM defradigital/dotnetcore-development:${PARENT_VERSION} AS build
 ARG PARENT_VERSION
 LABEL uk.gov.defra.parent-image=defradigital/dotnetcore-development:${PARENT_VERSION}
 
+# Restore before copying the source, so the restore layer is reused until the packages change.
+COPY --chown=dotnet:dotnet global.json ./
+COPY --chown=dotnet:dotnet WasteRegulatorTestStub/WasteRegulatorTestStub.csproj WasteRegulatorTestStub/
+RUN dotnet restore WasteRegulatorTestStub
 COPY --chown=dotnet:dotnet . .
 RUN dotnet test WasteRegulatorTestStub.Test
-RUN dotnet publish WasteRegulatorTestStub -c Release -o /home/dotnet/publish /p:UseAppHost=false
+RUN dotnet publish WasteRegulatorTestStub -c Release -o /home/dotnet/publish /p:UseAppHost=false --no-restore
 
 # Final production image
 FROM defradigital/dotnetcore:${PARENT_VERSION} AS production
