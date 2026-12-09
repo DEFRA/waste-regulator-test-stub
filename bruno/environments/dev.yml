@@ -1,0 +1,11 @@
+name: dev
+variables:
+  - name: baseUrl
+    value: https://ephemeral-protected.api.dev.cdp-int.defra.cloud/waste-regulator-test-stub
+  - name: caseId
+    value: ""
+  - name: sourceSystemId
+    value: ""
+  - secret: true
+    name: CDP_API_KEY
+    description: ""

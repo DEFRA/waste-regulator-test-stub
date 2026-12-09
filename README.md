@@ -26,6 +26,12 @@ aws --endpoint-url=http://localhost:4566 sns publish \
 curl 'http://localhost:8085/completion-events?caseId=case-1'
 ```
 
+### Calling the API with Bruno
+
+The [Bruno](https://www.usebruno.com/) collection in [bruno/](bruno/) has a request for each endpoint, with local and cdp-dev environments.
+
+To open it, run Bruno, click "Open collection" and select the [`bruno/`](bruno/) folder. The [collection documentation](bruno/opencollection.yml), shown in Bruno, covers setting it up for cdp-dev.
+
 ### Nix dev shell (optional)
 
 [`flake.nix`](./flake.nix) provides a dev shell with the AWS CLI used above.

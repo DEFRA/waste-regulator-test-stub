@@ -1,0 +1,46 @@
+opencollection: 1.0.0
+
+info:
+  name: waste-regulator-test-stub
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  auth:
+    type: apikey
+    key: x-api-key
+    value: "{{CDP_API_KEY}}"
+    placement: header
+
+docs:
+  content: |-
+    # waste-regulator-test-stub
+
+    Reads and deletes the case completion events the stub has recorded, in the `local` or `dev` environment.
+
+    ## Set up
+
+    `local` needs nothing.
+
+    For `dev`, set `CDP_API_KEY` in the `dev` environment to a [CDP developer API key](https://portal.cdp-int.defra.cloud/documentation/how-to/developer-api-key.md). It's a secret variable, so Bruno keeps its value on your machine, not in the repository. Every request inherits the collection's API key auth, which sends it in the `x-api-key` header.
+
+    ## Running the collection
+
+    The stub only records events Case Management publishes, so there's no request here to create one. Complete a case in Case Management, or publish an event to the topic locally as the [README](https://github.com/DEFRA/waste-regulator-test-stub#readme) shows.
+
+    Then set the environment's `caseId` and `sourceSystemId` to that event's ids. The `local` defaults match the README's example event.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    presets:
+      defaultEnvironment: local
