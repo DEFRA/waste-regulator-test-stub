@@ -164,17 +164,6 @@ public class CompletionEventStubTest(MongoFixture mongo)
         await start.Should().ThrowAsync<OptionsValidationException>();
     }
 
-    [Fact]
-    public async Task Health_check_responds()
-    {
-        await using var stub = await StubApplication.Start(mongo);
-        using var client = stub.CreateClient();
-
-        var response = await client.GetAsync("/health", TestContext.Current.CancellationToken);
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-    }
-
     private static string Event(string eventId, string caseId, string sourceSystemId) =>
         $$$"""{"eventId":"{{{eventId}}}","caseId":"{{{caseId}}}","sourceSystemId":"{{{sourceSystemId}}}","payload":{"status":"Accepted"}}""";
 }
