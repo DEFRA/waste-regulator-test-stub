@@ -1,0 +1,10 @@
+info:
+  name: Delete events by case
+  type: http
+  seq: 5
+http:
+  method: DELETE
+  url: "{{baseUrl}}/completion-events?caseId={{caseId}}"
+  auth: inherit
+settings:
+  encodeUrl: true
