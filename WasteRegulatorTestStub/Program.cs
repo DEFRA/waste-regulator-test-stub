@@ -1,5 +1,6 @@
 using WasteRegulatorTestStub.CompletionEvents;
 using WasteRegulatorTestStub.Config;
+using WasteRegulatorTestStub.Health;
 using WasteRegulatorTestStub.Utils;
 using WasteRegulatorTestStub.Utils.Http;
 using WasteRegulatorTestStub.Utils.Mongo;
@@ -9,6 +10,9 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using MongoDB.Driver;
 using MongoDB.Driver.Authentication.AWS;
 using Serilog;
+
+// Checks with this tag run on /health/ready only.
+const string ReadyTag = "ready";
 
 var app = BuildApp(args);
 await app.RunAsync();
@@ -53,7 +57,10 @@ static void ConfigureServices(WebApplicationBuilder builder)
     ConfigureHttpClients(services);
     ConfigureMongo(services, configuration);
 
-    services.AddHealthChecks();
+    services
+        .AddHealthChecks()
+        .AddCheck<MongoHealthCheck>("mongodb", tags: [ReadyTag])
+        .AddCheck<QueueHealthCheck>("completion-events-queue", tags: [ReadyTag]);
 
     // App services
     services.AddCompletionEvents(configuration);
@@ -109,6 +116,16 @@ static void ConfigureMiddleware(WebApplication app)
 [ExcludeFromCodeCoverage]
 static void ConfigureEndpoints(WebApplication app)
 {
-    app.MapHealthChecks("/health", new HealthCheckOptions());
+    // CDP's healthcheck calls /health, so it runs no checks: a dependency going down
+    // shouldn't get the container replaced.
+    app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
+    app.MapHealthChecks(
+        "/health/ready",
+        new HealthCheckOptions
+        {
+            Predicate = check => check.Tags.Contains(ReadyTag),
+            ResponseWriter = HealthResponseWriter.Write,
+        }
+    );
     app.MapCompletionEventEndpoints();
 }

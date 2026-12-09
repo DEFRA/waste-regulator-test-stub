@@ -9,8 +9,10 @@ It reads its own SQS queue subscribed to the `waste_regulator_case_management_co
 | `GET /completion-events?caseId={id}` | Message bodies for the case, oldest first; `[]` when there are none |
 | `GET /completion-events?sourceSystemId={id}` | The same, by source system id; both parameters together match both |
 | `DELETE /completion-events?caseId={id}` | Deletes the matching events; also accepts `sourceSystemId` |
+| `GET /health` | 200 while the service is running; this is what CDP's healthcheck calls |
+| `GET /health/ready` | 200 when MongoDB and the queue are reachable, otherwise 503; the JSON body gives each check's status and any error |
 
-Calling either endpoint without `caseId` or `sourceSystemId` returns 400.
+Calling either completion events endpoint without `caseId` or `sourceSystemId` returns 400.
 
 MongoDB deletes each event a day after it was received, so tests don't have to call DELETE.
 
