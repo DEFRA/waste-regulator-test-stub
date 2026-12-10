@@ -13,11 +13,9 @@ then
 	dotnet tool install --global dotnet-outdated-tool
 fi
 
-dotnet outdated -u
+dotnet outdated --upgrade # --version-lock Major
 
-if git diff --quiet \
-  WasteRegulatorTestStub/WasteRegulatorTestStub.csproj \
-  WasteRegulatorTestStub.Test/WasteRegulatorTestStub.Test.csproj; then
+if git diff --quiet Directory.Packages.props; then
   echo "No package updates available, nothing to do"
   exit 0
 fi
@@ -26,7 +24,5 @@ echo "Running regression tests..."
 dotnet test
 
 echo "Committing upgrades..."
-git commit \
---include WasteRegulatorTestStub/WasteRegulatorTestStub.csproj \
---include WasteRegulatorTestStub.Test/WasteRegulatorTestStub.Test.csproj \
+git commit --include Directory.Packages.props \
 --message "chore: Dependency upgrades (nuget)"

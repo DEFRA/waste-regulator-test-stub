@@ -1,0 +1,32 @@
+<Project>
+  <!-- Central Package Management: every NuGet version for the solution lives here.
+       https://learn.microsoft.com/nuget/consume-packages/central-package-management -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup Label="Direct dependencies">
+    <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
+    <PackageVersion Include="AWSSDK.Extensions.NETCore.Setup" Version="4.1.0.4" />
+    <PackageVersion Include="AWSSDK.SecurityToken" Version="4.1.3" />
+    <PackageVersion Include="AWSSDK.SimpleNotificationService" Version="4.1.0.3" />
+    <PackageVersion Include="AWSSDK.SQS" Version="4.1.0.3" />
+    <PackageVersion Include="Elastic.CommonSchema.Serilog" Version="9.0.0" />
+    <PackageVersion Include="Elastic.Serilog.Enrichers.Web" Version="9.0.0" />
+    <PackageVersion Include="EphemeralMongo" Version="3.4.0" />
+    <PackageVersion Include="InMemoryAws" Version="2.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.HeaderPropagation" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="MongoDB.Driver" Version="3.14.1" />
+    <PackageVersion Include="MongoDB.Driver.Authentication.AWS" Version="3.14.1" />
+    <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
+    <PackageVersion Include="Serilog.Enrichers.ClientInfo" Version="3.0.0" />
+    <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
+    <PackageVersion Include="Serilog.Enrichers.Thread" Version="4.0.0" />
+    <PackageVersion Include="Serilog.Formatting.Compact" Version="3.1.0" />
+    <PackageVersion Include="Serilog.Settings.Configuration" Version="11.0.1" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>
